@@ -38,3 +38,18 @@ class CleanerOutput(StrictModel):
         if self.usable == (self.unusable_reason is not None):
             raise ValueError("unusable_reason must be set exactly when usable is false")
         return self
+
+
+class RawSegment(StrictModel):
+    """One piece of speech-to-text or pasted transcript, before cleaning."""
+
+    speaker_label: Annotated[str, Field(max_length=64)] | None = None  # "Counsellor", "SPEAKER_01" or None
+    text: Annotated[str, Field(max_length=20000)]
+    start_ms: Annotated[int, Field(ge=0)] | None = None
+    end_ms: Annotated[int, Field(ge=0)] | None = None
+
+
+class CleanerInput(StrictModel):
+    call_id: Annotated[str, Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_.:-]+$")]
+    segments: Annotated[list[RawSegment], Field(min_length=1, max_length=5000)]
+    masked: bool = True  # unmasked input is rejected: PII must be tagged before any agent sees it

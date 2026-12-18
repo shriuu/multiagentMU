@@ -6,7 +6,7 @@ hard-coding model classes, and `export.py` derives the committed JSON Schemas.
 from __future__ import annotations
 
 from .base import StrictModel
-from .cleaner import CleanerOutput
+from .cleaner import CleanerInput, CleanerOutput
 from .envelope import AgentResult
 from .extractor import ExtractorOutput
 from .objections import ObjectionOutput
@@ -31,7 +31,7 @@ def validate_result(agent: str, payload: dict | str) -> AgentResult:
 
 
 def all_schemas() -> dict[str, dict]:
-    schemas = {"transcript": Transcript.model_json_schema()}
+    schemas = {"transcript": Transcript.model_json_schema(), "cleaner_input": CleanerInput.model_json_schema()}
     for name, model in AGENT_OUTPUTS.items():
         schemas[f"{name}_result"] = AgentResult[model].model_json_schema()
     return schemas
