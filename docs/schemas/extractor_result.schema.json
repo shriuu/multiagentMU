@@ -1,0 +1,694 @@
+{
+  "$defs": {
+    "AgentError": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "message": {
+          "maxLength": 500,
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "AgentError",
+      "type": "object"
+    },
+    "AgentMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Agent",
+          "type": "string"
+        },
+        "agent_version": {
+          "title": "Agent Version",
+          "type": "string"
+        },
+        "attempts": {
+          "default": 1,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "cached_input_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cached Input Tokens",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "fallback_used": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fallback Used"
+        },
+        "input_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "latency_ms": {
+          "minimum": 0,
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "output_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "prompt_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Version"
+        },
+        "served_from_cache": {
+          "default": false,
+          "title": "Served From Cache",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "agent",
+        "agent_version",
+        "latency_ms"
+      ],
+      "title": "AgentMeta",
+      "type": "object"
+    },
+    "BackgroundValue": {
+      "additionalProperties": false,
+      "properties": {
+        "current_role": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Role"
+        },
+        "education": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Education"
+        },
+        "industry": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Industry"
+        },
+        "years_experience": {
+          "anyOf": [
+            {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Years Experience"
+        }
+      },
+      "title": "BackgroundValue",
+      "type": "object"
+    },
+    "BudgetBasis": {
+      "enum": [
+        "total",
+        "per_year",
+        "per_month",
+        "unspecified"
+      ],
+      "title": "BudgetBasis",
+      "type": "string"
+    },
+    "BudgetValue": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "$ref": "#/$defs/BudgetBasis",
+          "default": "unspecified"
+        },
+        "currency": {
+          "default": "INR",
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "max_amount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Amount"
+        },
+        "min_amount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Amount"
+        },
+        "needs_loan": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Needs Loan"
+        }
+      },
+      "title": "BudgetValue",
+      "type": "object"
+    },
+    "CourseValue": {
+      "additionalProperties": false,
+      "properties": {
+        "alternatives_considered": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Alternatives Considered",
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "CourseValue",
+      "type": "object"
+    },
+    "ErrorCode": {
+      "enum": [
+        "timeout",
+        "schema_invalid",
+        "evidence_invalid",
+        "upstream",
+        "input_rejected",
+        "circuit_open",
+        "internal"
+      ],
+      "title": "ErrorCode",
+      "type": "string"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "gloss": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gloss"
+        },
+        "quote": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "turn_id": {
+          "minimum": 0,
+          "title": "Turn Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "turn_id",
+        "quote"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Extracted_BackgroundValue_": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "maxItems": 5,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/FieldStatus",
+          "default": "not_mentioned"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackgroundValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Extracted[BackgroundValue]",
+      "type": "object"
+    },
+    "Extracted_BudgetValue_": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "maxItems": 5,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/FieldStatus",
+          "default": "not_mentioned"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BudgetValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Extracted[BudgetValue]",
+      "type": "object"
+    },
+    "Extracted_CourseValue_": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "maxItems": 5,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/FieldStatus",
+          "default": "not_mentioned"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CourseValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Extracted[CourseValue]",
+      "type": "object"
+    },
+    "Extracted_NameValue_": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "maxItems": 5,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/FieldStatus",
+          "default": "not_mentioned"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NameValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Extracted[NameValue]",
+      "type": "object"
+    },
+    "Extracted_TimelineValue_": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "maxItems": 5,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/FieldStatus",
+          "default": "not_mentioned"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimelineValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Extracted[TimelineValue]",
+      "type": "object"
+    },
+    "ExtractorOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "$ref": "#/$defs/Extracted_BackgroundValue_",
+          "default": {
+            "confidence": 0.0,
+            "evidence": [],
+            "status": "not_mentioned",
+            "value": null
+          }
+        },
+        "budget": {
+          "$ref": "#/$defs/Extracted_BudgetValue_",
+          "default": {
+            "confidence": 0.0,
+            "evidence": [],
+            "status": "not_mentioned",
+            "value": null
+          }
+        },
+        "course": {
+          "$ref": "#/$defs/Extracted_CourseValue_",
+          "default": {
+            "confidence": 0.0,
+            "evidence": [],
+            "status": "not_mentioned",
+            "value": null
+          }
+        },
+        "name": {
+          "$ref": "#/$defs/Extracted_NameValue_",
+          "default": {
+            "confidence": 0.0,
+            "evidence": [],
+            "status": "not_mentioned",
+            "value": null
+          }
+        },
+        "timeline": {
+          "$ref": "#/$defs/Extracted_TimelineValue_",
+          "default": {
+            "confidence": 0.0,
+            "evidence": [],
+            "status": "not_mentioned",
+            "value": null
+          }
+        }
+      },
+      "title": "ExtractorOutput",
+      "type": "object"
+    },
+    "FieldStatus": {
+      "enum": [
+        "found",
+        "not_mentioned",
+        "ambiguous"
+      ],
+      "title": "FieldStatus",
+      "type": "string"
+    },
+    "NameValue": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/PersonRole"
+        },
+        "text": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "role"
+      ],
+      "title": "NameValue",
+      "type": "object"
+    },
+    "PersonRole": {
+      "enum": [
+        "student",
+        "parent"
+      ],
+      "title": "PersonRole",
+      "type": "string"
+    },
+    "Status": {
+      "enum": [
+        "ok",
+        "degraded",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "TimelineValue": {
+      "additionalProperties": false,
+      "properties": {
+        "earliest_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Earliest Start"
+        },
+        "stated": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Stated",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stated"
+      ],
+      "title": "TimelineValue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "call_id": {
+      "title": "Call Id",
+      "type": "string"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AgentError"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "idempotency_key": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "meta": {
+      "$ref": "#/$defs/AgentMeta"
+    },
+    "output": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExtractorOutput"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/Status"
+    }
+  },
+  "required": [
+    "call_id",
+    "idempotency_key",
+    "status",
+    "meta"
+  ],
+  "title": "AgentResult[ExtractorOutput]",
+  "type": "object"
+}
