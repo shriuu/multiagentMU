@@ -99,6 +99,13 @@ class FakeVectorStore:
     async def delete(self, namespace, id):
         self._data.get(namespace, {}).pop(id, None)
 
+    async def delete_where(self, namespace, flt):
+        ns = self._data.get(namespace, {})
+        doomed = [i for i, (_, p) in ns.items() if all(p.get(k) == v for k, v in flt.items())]
+        for i in doomed:
+            del ns[i]
+        return len(doomed)
+
 
 class FakeLeadStore:
     def __init__(self):
@@ -110,10 +117,13 @@ class FakeLeadStore:
 
     async def put(self, lead_id, record, *, expected_version):
         current = self._rows.get(lead_id, (0, {}))[0]
-        if expected_version is not None and expected_version != current:
-            raise PortError(f"version conflict: expected {expected_version}, have {current}", retryable=True)
+        if expected_version != (current or None):
+            raise PortError(f"version conflict: expected {expected_version}, have {current or None}", retryable=True)
         self._rows[lead_id] = (current + 1, dict(record))
         return current + 1
+
+    async def delete(self, lead_id):
+        return self._rows.pop(lead_id, None) is not None
 
 
 class FakeCache:

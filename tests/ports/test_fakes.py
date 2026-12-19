@@ -71,6 +71,9 @@ def test_lead_store_optimistic_concurrency():
     with pytest.raises(I.PortError):
         run(s.put("L", {"x": 3}, expected_version=1))
     assert run(s.get("L"))["x"] == 2 and run(s.get("nope")) is None
+    with pytest.raises(I.PortError):  # create-only-if-absent: second creator loses
+        run(s.put("L", {"x": 9}, expected_version=None))
+    assert run(s.delete("L")) is True and run(s.delete("L")) is False and run(s.get("L")) is None
 
 
 def test_cache_ttl_uses_clock():
@@ -93,3 +96,14 @@ def test_fake_clock_sleep_is_instant():
     c = FakeClock()
     run(c.sleep(30))
     assert c.monotonic() == 30
+
+
+def test_vector_delete_where_removes_only_matching():
+    vs = FakeVectorStore()
+    async def go():
+        for id, lead in [("a", "L1"), ("b", "L1"), ("c", "L2")]:
+            await vs.upsert("e", id, [1.0], {"lead_id": lead})
+        n = await vs.delete_where("e", {"lead_id": "L1"})
+        return n, await vs.query("e", [1.0], k=5)
+    n, rest = run(go())
+    assert n == 2 and [h.id for h in rest] == ["c"]
