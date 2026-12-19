@@ -87,3 +87,11 @@ class Report:
         m = self.micro()
         lines.append(f"{'micro':11s} P={m.precision:.2f} R={m.recall:.2f}")
         return "\n".join(lines)
+
+
+def set_prf(pairs: list[tuple[set, set]]) -> tuple[float, float]:
+    """Micro precision/recall over (predicted, gold) label sets, one pair per call. Empty sets are vacuously perfect."""
+    tp = sum(len(p & g) for p, g in pairs)
+    fp = sum(len(p - g) for p, g in pairs)
+    fn = sum(len(g - p) for p, g in pairs)
+    return (tp / (tp + fp) if tp + fp else 1.0), (tp / (tp + fn) if tp + fn else 1.0)

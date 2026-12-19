@@ -57,6 +57,7 @@ _PATTERNS: dict[SignalKind, list[re.Pattern]] = {k: [re.compile(p, _I) for p in 
     K.REQUESTED_CALLBACK: [r"\bcall (?:me )?(?:back|tomorrow|later|again|next week)\b", r"\b(?:kal|parso|baad mein) (?:call|phone) (?:karo|karna|kijiye)\b",
                            r"\bphone karna\b", r"\bcall karo\b", r"कल (?:कॉल|फोन) (?:करो|कीजिए|करना)", r"वापस कॉल"],
 }.items()}
+PATTERNS = _PATTERNS  # shared with the objection detector (one Hinglish lexicon for family/comparison/hesitation)
 _OWN_MONEY = re.compile(r"\b(?:khud|myself|my own|apne aap)\b[^.?!]{0,25}\b(?:pay|afford|decide|karunga|karungi|dunga|dungi)\b|\bmera decision\b|मैं खुद", _I)
 _NEGATION_SENSITIVE = {K.EXPLICIT_COMMITMENT, K.ASKED_NEXT_STEPS, K.REQUESTED_CALLBACK, K.ASKED_ABOUT_DEADLINE}
 _MIN_PARENT_WORDS = 8

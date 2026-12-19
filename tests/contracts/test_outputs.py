@@ -126,3 +126,17 @@ def test_analytics_event_requires_aware_ts_and_normalises_to_utc():
     assert e.ts == datetime(2026, 1, 1, tzinfo=timezone.utc) and e.ts.utcoffset() == timedelta(0)
     with pytest.raises(ValidationError):
         AnalyticsEvent(ts=datetime(2026, 1, 1, tzinfo=timezone.utc), event_id="e", lead_id="L", kind="teleport", source="email")
+
+
+def test_objection_needs_human_must_match_escalations():
+    from app.contracts.objections import Escalation
+    plain = Objection(category=Category.FEES, explicit=True, severity=Severity.HIGH, evidence=[E], summary="s", confidence=0.8)
+    esc = Objection(category=Category.FEES, explicit=True, severity=Severity.HIGH, evidence=[E], summary="s", confidence=0.8, escalation=Escalation.REFUND)
+    ObjectionOutput(objections=[esc], no_objections_found=False, needs_human=True)
+    ObjectionOutput(objections=[plain], no_objections_found=False)
+    with pytest.raises(ValidationError):
+        ObjectionOutput(objections=[esc], no_objections_found=False)  # escalation without needs_human
+    with pytest.raises(ValidationError):
+        ObjectionOutput(objections=[plain], no_objections_found=False, needs_human=True)
+    with pytest.raises(ValidationError):
+        Objection(category=Category.FEES, explicit=True, severity=Severity.LOW, evidence=[E], summary="s", confidence=0.5, found_by=[])
