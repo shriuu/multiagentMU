@@ -23,17 +23,22 @@ _NAME_PATTERNS = [
     re.compile(rf"\b(?i:this is)\s+(?P<n>{_TAG}|[A-Z][a-z]+(?: [A-Z][a-z]+)?)\s+(?i:here|speaking|calling)"),
     re.compile(rf"\b(?i:mera naam)\s+(?P<n>{_TAG}|[A-Z][a-z]+(?: [A-Z][a-z]+)?)\s+(?i:hai|h\b)"),
     re.compile(rf"\b(?i:main)\s+(?P<n>{_TAG}|[A-Z][a-z]+)\s+(?i:bol raha|bol rahi|baat kar)"),
+    re.compile(rf"\b(?:I'm|I am|Myself|myself)\s+(?P<n>{_TAG}|[A-Z][a-z]+(?: [A-Z][a-z]+)?)\b(?!\s+(?:from|looking|interested)\b)"),
     re.compile(rf"मेरा नाम\s+(?P<n>{_TAG}|[\u0900-\u097F]+)"),
 ]
 _COURSE = re.compile(
     r"\b(?P<c>MBA(?: in [A-Za-z ]{3,30})?|PGP(?:[- ]?[A-Z]+)?|BBA|MS in [A-Za-z ]{3,30}|M\.?Tech|data science|"
-    r"product management|business analytics|machine learning|executive MBA|PGDM)\b", re.IGNORECASE)
+    r"product management|business analytics|machine learning|executive MBA|PGDM|"
+    r"(?:MSc|M\.Sc|BSc)? ?data (?:science|analytics)|एमबीए|डेटा साइंस)(?!\w)", re.IGNORECASE)
 _EXPERIENCE = re.compile(
     r"(?P<n>\d+(?:\.\d+)?|" + "|".join(map(re.escape, hi.NUMBER_WORDS)) + r")\s*(?:years?|yrs?|saal|sal|साल)\b", re.IGNORECASE)
 # MBA/BBA/M.Tech are also programme names, so they count as education only after "did/have/completed..."
 _EDU = re.compile(r"\b(B\.?Tech|B\.?E\b|B\.?Com|B\.?Sc|BCA|M\.?Com|graduate|post[- ]?graduate|12th|"
                   r"(?<=did )(?:an? |the )?(?:MBA|BBA|M\.?Tech)|(?<=completed )(?:an? |the )?(?:MBA|BBA|M\.?Tech)|"
                   r"(?<=have )(?:an? |the )?(?:MBA|BBA|M\.?Tech))\b", re.IGNORECASE)
+_MONTH_NAMES = "january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec"
+_MONTH_TL = re.compile(rf"\b(?:(?:this|next|agle|is)\s+)?(?:{_MONTH_NAMES})\b(?=\s*(?:mein|me|se|tak|intake|batch|ko|\W|$))", re.IGNORECASE)
+_START_CUE = re.compile(r"\b(?:start|join|begin|starting|joining|beginning|intake|batch|admission|enrol|enroll|apply|shuru|chahta|chahti|chahte)\w*|शुरू|जॉइन", re.IGNORECASE)
 _PER_YEAR = re.compile(r"per year|per annum|annual|saal|साल|yearly", re.IGNORECASE)
 _PER_MONTH = re.compile(r"per month|monthly|mahine|महीन", re.IGNORECASE)
 
@@ -71,14 +76,19 @@ def extract(transcript: Transcript) -> ExtractorOutput:
         toks = set(hi.tokens(t.text))
         if toks & hi.BUDGET_CUES and not hi.is_salary_not_budget(t.text) and not (toks & {"fees", "fee"} and not toks & {"budget", "afford", "bajet", "बजट"}
                                          and not hi.parse_amounts(t.text)):
-            lo, hi_ = hi.budget_bounds(t.text)
+            clause = hi.budget_clause(t.text)
+            lo, hi_ = hi.budget_bounds(clause)
             if lo is not None or hi_ is not None:
-                budget_hits.append((t.id, t.text, (lo, hi_)))
+                budget_hits.append((t.id, clause, (lo, hi_)))
         norm = normalise(t.text)  # later mentions override earlier ones
         for ph in hi.TIMELINE_PHRASES:
             if re.search(rf"(?<!\w){re.escape(normalise(ph))}(?!\w)", norm):
                 timeline = _found(TimelineValue(stated=ph), [_ev(t.id, _quote_around(t.text, ph))], 0.55)
                 break
+        if timeline is None or not any(re.search(rf"(?<!\w){re.escape(normalise(ph))}(?!\w)", norm) for ph in hi.TIMELINE_PHRASES):
+            mm = _MONTH_TL.search(t.text)
+            if mm and _START_CUE.search(t.text):
+                timeline = _found(TimelineValue(stated=mm[0]), [_ev(t.id, mm[0])], 0.55)
         m = _EXPERIENCE.search(t.text)
         edu = _EDU.search(t.text)
         if m or edu:

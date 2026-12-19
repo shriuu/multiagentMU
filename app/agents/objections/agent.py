@@ -37,17 +37,21 @@ class _Proposals(StrictModel):
 
 class ObjectionAgent:
     def __init__(self, *, clock: Clock, llm: LLMClient | None = None, cache: ResultCache | None = None,
-                 breaker: CircuitBreaker | None = None, model: str = DEFAULT_MODEL,
+                 breaker: CircuitBreaker | None = None, model: str = DEFAULT_MODEL, allow_unsupported_model_findings: bool = False,
                  retry: RetryPolicy = RetryPolicy(max_attempts=2, base_delay_s=0.1)):
         self.clock, self.llm, self.cache, self.model, self.retry = clock, llm, cache, model, retry
+        self.allow_unsupported = allow_unsupported_model_findings
         self.breaker = breaker or CircuitBreaker(clock)
+
+    def _key_prompt(self) -> str:
+        return PROMPT_VERSION + ("+unsupported" if self.allow_unsupported else "")
 
     async def run(self, tr: Transcript, *, extracted: ExtractorOutput | None = None,
                   prior_categories: Iterable[Category] = (), memory: WorkingMemory | None = None) -> AgentResult[ObjectionOutput]:
         t0 = self.clock.monotonic()
         prior = set(prior_categories)
         key = idempotency_key(call_id=tr.call_id, transcript_hash=f"{tr.content_hash}:{','.join(sorted(c.value for c in prior))}",
-                              agent=AGENT, agent_version=AGENT_VERSION, prompt_version=PROMPT_VERSION if self.llm else None,
+                              agent=AGENT, agent_version=AGENT_VERSION, prompt_version=self._key_prompt() if self.llm else None,
                               model=self.model if self.llm else None)
 
         def latency() -> int:
@@ -71,7 +75,7 @@ class ObjectionAgent:
             used_model = self.model
             try:
                 proposed, attempts, in_tok, out_tok, cost = await self._ask_model(tr)
-                objs = verify.merge(objs, verify.verify_model(proposed, tr, warnings))
+                objs = verify.merge(objs, verify.verify_model(proposed, tr, warnings, allow_unsupported=self.allow_unsupported))
             except (PortError, CircuitOpen):
                 fallback = "rules_only"
         objs = verify.add_from_extracted(objs, extracted, warnings)

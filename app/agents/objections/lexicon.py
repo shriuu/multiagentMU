@@ -50,10 +50,13 @@ RULES: list[Rule] = [
     R(C.PLACEMENTS_AND_RETURN, False, S.MEDIUM, r"\b(?:roi|return on investment|worth it|worth the (?:money|fees?|cost)|paisa vasool|salary hike|job guarantee|placement guarantee)\b"),
     R(C.PLACEMENTS_AND_RETURN, False, S.LOW, r"\bplacements?\b[^.?!]{0,30}\b(?:guarantee|assured|pakka|record|percentage|kitn[ae]|how many|real|actual)\b|प्लेसमेंट"),
     R(C.PLACEMENTS_AND_RETURN, True, S.MEDIUM, r"\bplacements?\b[^.?!]{0,20}\b(?:nahi|not|poor|bad|weak)\b|\bno placements?\b"),
+    R(C.PLACEMENTS_AND_RETURN, False, S.LOW, r"\bplacements?\b[^.?!]{0,20}\b(?:kaisa|kaise|kaisi|kya|how)\b|\b(?:average|avg)\s+package\b|प्लेसमेंट\s+कैसा"),
     # eligibility
     R(C.ELIGIBILITY, False, S.MEDIUM, r"\b(?:am i eligible|eligib\w+|criteria|backlogs?|gap year|age limit)\b|\b(?:work experience|experience)\s+(?:nahi|nahin|nhi)\b|\bno (?:work )?experience\b|\b(?:marks?|percentage)\s+(?:kam|low)\b"),
     # time commitment
     R(C.TIME_COMMITMENT, True, S.MEDIUM, r"\b(?:time|samay)\s+(?:nahi|nahin|nhi)\b|\bno time\b|\btoo busy\b|समय\s+नहीं|वक्त\s+नहीं"),
+    R(C.TIME_COMMITMENT, False, S.LOW, r"\btime\s+(?:kaise\s+)?manage\b|\bjob\s+(?:bhi\s+)?kar(?:ta|ti|te)\b[^.?!]{0,30}\b(?:time|manage|mushkil)\b|\bmanage\s+(?:kaise|hoga)\b"),
+    R(C.FEES, True, S.MEDIUM, r"\b(?:a bit|bit|little|quite|bit too)\s+(?:high|steep|much)\b[^.?!]{0,15}\b(?:for me|for us)\b|\bseems?\s+(?:a bit\s+)?(?:high|steep)\b", True),
     R(C.TIME_COMMITMENT, False, S.LOW, r"\b(?:job ke saath|with (?:my )?(?:full[- ]time )?job|working professional|weekend (?:classes|batch)|part[- ]?time|how many hours|hours per week|kitna time|class timings?)\b"),
     # relocation
     R(C.RELOCATION, False, S.MEDIUM, r"\b(?:relocat\w+|shift (?:hona|karna)|city (?:se )?bahar|hostel|campus (?:mein|me|me jana)|move to|(?:delhi|mumbai|bangalore|bengaluru|pune|gurgaon|hyderabad|chennai) (?:jana|aana|shift))\b|शिफ्ट"),

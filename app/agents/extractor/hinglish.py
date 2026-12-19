@@ -96,6 +96,30 @@ def budget_bounds(text: str) -> tuple[int | None, int | None]:
     return None, None  # several unrelated figures: refuse to guess
 
 
+_CEILING_IDIOM = re.compile(
+    r"\bse\s+(?:zyada|jyada|zyaada|jyaada|upar|adhik|bahar)\s+(?:nahi|nahin|nhi)\b|\b(?:not|no)\s+(?:more|above|over|higher)\s+than\b|"
+    r"\bnot\s+(?:above|over|beyond)\b|से\s+(?:ज्यादा|ज़्यादा|ऊपर)\s+(?:नहीं|नही)", re.IGNORECASE)
+_CLAUSE_SPLIT = re.compile(r"[,;.!?।]+|\bbut\b|\blekin\b|\bpar\b|\bmagar\b|\bto\b(?=\s)")
+
+
+def negation_blocks_budget(text: str) -> bool:
+    """True when a negation sits near the amount and changes its meaning ("15 lakh nahi de sakte").
+    "do lakh se zyada nahi" / "not more than 2 lakh" are ceilings, not refusals."""
+    if not set(tokens(text)) & NEGATIONS_HI:
+        return False
+    return not _CEILING_IDIOM.search(_prep(text))
+
+
+def budget_clause(text: str) -> str:
+    """The clause that actually states the budget, so a negated figure or a timeline phrase elsewhere in the turn
+    ("15 lakh nahi, ... 8 lakh tak ho sakta hai") can't poison it. Falls back to the whole turn when unclear."""
+    parts = [c.strip() for c in _CLAUSE_SPLIT.split(text) if c and c.strip()]
+    good = [c for c in parts if parse_amounts(c) and not negation_blocks_budget(c)]
+    if len(good) == 1 and text.find(good[0]) >= 0:
+        return good[0]
+    return text
+
+
 _SMALL = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(?![\w])|(?<![\w])(" + "|".join(map(re.escape, NUMBER_WORDS)) + r")(?![\w])", re.IGNORECASE)
 
 
@@ -120,7 +144,7 @@ MONTHS.update({"sept": 9, "janvari": 1, "फरवरी": 2, "जनवरी":
 
 TIMELINE_PHRASES = [
     "next intake", "this intake", "next year", "this year", "next month", "next batch", "asap", "as soon as possible",
-    "agle saal", "agle mahine", "agli batch", "is saal", "is year", "jaldi", "abhi", "next sem", "after graduation",
+    "agle saal", "agle mahine", "agli batch", "agle semester", "next semester", "agla semester", "is saal", "is year", "jaldi", "next sem", "after graduation",
     "अगले साल", "अगले महीने", "इस साल", "जल्दी", "अगली बैच",
 ]
 SPELLING_VARIANTS = {"fees": {"fee", "fees", "फीस", "fees", "phees"}, "nahi": {"nahi", "nahin", "nhi", "नहीं", "नही"}}

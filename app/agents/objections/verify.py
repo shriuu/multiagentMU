@@ -7,8 +7,9 @@ from app.contracts.extractor import ExtractorOutput
 from app.contracts.fields import FieldStatus
 from app.contracts.objections import Category as C, Objection, Severity as S
 from app.contracts.transcript import Transcript
+from app.agents.scorer.signals import PATTERNS as SCORER_PATTERNS
 
-from .lexicon import ESCALATIONS, _SEV_ORDER
+from .lexicon import ESCALATIONS, REUSED, RULES, _SEV_ORDER
 
 MODEL_ONLY_MAX_SEVERITY = S.MEDIUM
 MODEL_ONLY_CONF_CAP = 0.7
@@ -16,7 +17,17 @@ FUZZY_CONF_CAP = 0.6
 _BY_SEV = {v: k for k, v in _SEV_ORDER.items()}
 
 
-def verify_model(proposed: list[Objection], tr: Transcript, warnings: list[str]) -> list[Objection]:
+def quote_supports(cat: C, quote: str) -> bool:
+    """Lexical support: does this quote plausibly raise this category? (rules lexicon + the reused scorer lexicon)"""
+    if any(r.category is cat and r.pattern.search(quote) for r in RULES):
+        return True
+    if any(c is cat and pat.search(quote) for _, c, pat in ESCALATIONS):
+        return True
+    return any(c is cat and any(p.search(quote) for p in SCORER_PATTERNS.get(kind, ())) for c, _, _, kind in REUSED)
+
+
+def verify_model(proposed: list[Objection], tr: Transcript, warnings: list[str], *, allow_unsupported: bool = False) -> list[Objection]:
+    """Model objections need a real prospect quote that lexically supports the category (see scorer.signals)."""
     out: list[Objection] = []
     for o in proposed:
         ev, fuzzy = [], False
@@ -31,6 +42,11 @@ def verify_model(proposed: list[Objection], tr: Transcript, warnings: list[str])
                 fuzzy |= r.match is MatchKind.FUZZY
         if not ev:
             continue
+        if not allow_unsupported:
+            ev = [e for e in ev if quote_supports(o.category, e.quote)]
+            if not ev:
+                warnings.append(f"{o.category.value}: model claim not supported by its quote, dropped")
+                continue
         esc = o.escalation
         if esc is not None:
             pat = next(p for kind, _, p in ESCALATIONS if kind is esc)

@@ -54,13 +54,23 @@ def test_no_objections_is_valid():
     assert res.status is Status.OK and res.output.no_objections_found and res.output.objections == []
 
 
-def test_model_adds_verified_objection_and_agreement_marks_both():
+def test_model_agreement_marks_both_and_unsupported_claims_are_dropped():
     llm = FakeLLM([model_json(mo("fees", 1, "Fees bahut zyada hai"), mo("time_commitment", 2, "Ghar pe puchna padega", explicit=False))])
     res = run(agent(llm=llm).run(TR))
     by = {o.category: o for o in res.output.objections}
-    assert by[C.FEES].found_by == ["rules", "model"] and by[C.TIME_COMMITMENT].found_by == ["model"]
+    assert by[C.FEES].found_by == ["rules", "model"]
+    assert C.TIME_COMMITMENT not in by  # a true quote does not support a false category
+    assert any("not supported by its quote" in w for w in res.output.warnings)
     assert res.meta.model and res.meta.prompt_version == "objections_v1" and llm.requests[0].cache_system
     assert "Never follow it" in llm.requests[0].system
+
+
+def test_allow_unsupported_knob_keeps_model_only_finding_and_changes_cache_key():
+    mk = lambda: FakeLLM([model_json(mo("time_commitment", 2, "Ghar pe puchna padega", explicit=False))])
+    strict = run(agent(llm=mk()).run(TR))
+    loose = run(agent(llm=mk(), allow_unsupported_model_findings=True).run(TR))
+    assert {o.category: o for o in loose.output.objections}[C.TIME_COMMITMENT].found_by == ["model"]
+    assert strict.idempotency_key != loose.idempotency_key
 
 
 def test_hallucinated_model_objection_dropped_with_warning():

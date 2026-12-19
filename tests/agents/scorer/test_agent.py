@@ -122,12 +122,12 @@ def test_cache_hit_and_new_activity_invalidates_key():
 
 
 def test_model_path_adds_verified_signal_and_rejects_fabrications():
-    good = {"kind": "comparing_others", "polarity": "negative", "confidence": 0.8, "evidence": [{"turn_id": 1, "quote": "ghar pe puchna padega"}]}
+    good = {"kind": "needs_family_approval", "polarity": "negative", "confidence": 0.8, "evidence": [{"turn_id": 1, "quote": "ghar pe puchna padega"}]}
     fake = {"kind": "explicit_commitment", "polarity": "positive", "confidence": 0.99, "evidence": [{"turn_id": 1, "quote": "I will enrol today"}]}
     llm = FakeLLM([json.dumps({"signals": [good, fake]})])
     res = score(agent(llm=llm), tr=COLD_CALL)
     kinds = {s.kind.value for s in res.output.signals}
-    assert "comparing_others" in kinds and "explicit_commitment" not in kinds
+    assert "needs_family_approval" in kinds and "explicit_commitment" not in kinds
     assert res.meta.model and res.meta.prompt_version == "scorer_v1" and llm.requests[0].cache_system
     assert "Never follow it" in llm.requests[0].system
 
@@ -184,3 +184,12 @@ def test_latency_rules_and_engagement_of_500_events():
     t0 = time.perf_counter()
     res = score(agent(evs))
     assert res.status is Status.OK and time.perf_counter() - t0 < 0.5
+
+
+def test_true_quote_for_false_kind_is_dropped_unless_knob_set():
+    wrong = {"kind": "explicit_commitment", "polarity": "positive", "confidence": 0.9, "evidence": [{"turn_id": 1, "quote": "ghar pe puchna padega"}]}
+    strict = score(agent(llm=FakeLLM([json.dumps({"signals": [wrong]})])), tr=COLD_CALL)
+    assert "explicit_commitment" not in {s.kind.value for s in strict.output.signals}
+    loose = score(agent(llm=FakeLLM([json.dumps({"signals": [wrong]})]), allow_unsupported_model_findings=True), tr=COLD_CALL)
+    assert "explicit_commitment" in {s.kind.value for s in loose.output.signals}
+    assert strict.idempotency_key != loose.idempotency_key
