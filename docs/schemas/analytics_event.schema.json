@@ -1,0 +1,144 @@
+{
+  "$defs": {
+    "EventKind": {
+      "enum": [
+        "email_open",
+        "email_click",
+        "web_visit",
+        "page_view",
+        "brochure_download",
+        "session_registered",
+        "session_attended",
+        "form_submit",
+        "application_started",
+        "application_submitted",
+        "unsubscribe",
+        "email_bounce",
+        "spam_complaint"
+      ],
+      "title": "EventKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "campaign_id": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Campaign Id"
+    },
+    "duration_s": {
+      "anyOf": [
+        {
+          "maximum": 86400,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Duration S"
+    },
+    "event_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "is_bot": {
+      "default": false,
+      "title": "Is Bot",
+      "type": "boolean"
+    },
+    "kind": {
+      "$ref": "#/$defs/EventKind"
+    },
+    "lead_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Lead Id",
+      "type": "string"
+    },
+    "page_category": {
+      "anyOf": [
+        {
+          "enum": [
+            "pricing",
+            "apply",
+            "admissions",
+            "placements",
+            "curriculum",
+            "blog",
+            "other"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Page Category"
+    },
+    "seconds_after_send": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seconds After Send"
+    },
+    "source": {
+      "enum": [
+        "email",
+        "web",
+        "session",
+        "crm"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "ts": {
+      "format": "date-time",
+      "title": "Ts",
+      "type": "string"
+    },
+    "url": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Url"
+    }
+  },
+  "required": [
+    "event_id",
+    "lead_id",
+    "kind",
+    "ts",
+    "source"
+  ],
+  "title": "AnalyticsEvent",
+  "type": "object"
+}

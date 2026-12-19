@@ -65,3 +65,17 @@ def test_every_turn_matches_itself(transcript, turn_id):
     text = transcript.turns[turn_id].text.replace("{unclear}", "")
     if normalise(text):
         assert check_evidence(transcript, ev(turn_id, text[:500])).match is MatchKind.EXACT
+
+
+def test_devanagari_combining_marks_survive_normalisation():
+    # regression: a \w-based strip removed matras/virama, shredding Hindi words and hiding negation
+    assert normalise("फीस बहुत ज्यादा है।") == "फीस बहुत ज्यादा है"
+    assert normalise("नहीं!") == "नहीं"
+
+
+def test_devanagari_negation_flip_rejected():
+    from app.contracts import Transcript
+    t = Transcript.from_text("c", "[0] parent: हम यह फीस नहीं दे सकते\n")
+    assert check_evidence(t, ev(0, "हम यह फीस नहीं दे सकते")).match is MatchKind.EXACT
+    assert check_evidence(t, ev(0, "हम यह फीस दे सकते")).match is MatchKind.FAILED
+    assert check_evidence(t, ev(0, "हम यह फिस नहीं दे सकते")).match is MatchKind.FUZZY  # one vowel sign off

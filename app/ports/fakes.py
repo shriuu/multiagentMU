@@ -144,6 +144,19 @@ class FakeQueue:
         return True
 
 
+class FakeAnalytics:
+    """In-memory event store keyed by lead; filters by window like a real source and can inject faults."""
+
+    def __init__(self, events=None, faults: FaultPlan | None = None):
+        self.store: list = list(events or [])
+        self.faults = faults or FaultPlan()
+
+    async def events(self, lead_id, *, since, until, limit, timeout_s):
+        self.faults.hit()
+        hits = [e for e in self.store if e.lead_id == lead_id and since <= e.ts <= until]
+        return sorted(hits, key=lambda e: (e.ts, e.event_id))[:limit]
+
+
 class FakeClock:
     """Manual time: sleep() advances instantly, so retry/backoff tests take no wall time."""
 

@@ -74,12 +74,12 @@ def test_unknown_category_rejected():
 @pytest.mark.parametrize("score,band", [(0, "cold"), (39, "cold"), (40, "warm"), (69, "warm"), (70, "hot"), (100, "hot")])
 def test_band_boundaries(score, band):
     assert band_for(score) == IntentBand(band)
-    ScoringOutput(score=score, band=band)
+    ScoringOutput(score=score, band=band, call_score=score, alignment="no_analytics")
 
 
 def test_band_mismatch_rejected():
     with pytest.raises(ValidationError):
-        ScoringOutput(score=80, band="cold")
+        ScoringOutput(score=80, band="cold", call_score=80, alignment="no_analytics")
 
 
 def test_signal_needs_evidence():
@@ -100,4 +100,29 @@ def test_cleaner_usable_reason_rule(transcript):
 
 def test_extra_keys_rejected():
     with pytest.raises(ValidationError):
-        ScoringOutput(score=1, band="cold", surprise=True)
+        ScoringOutput(score=1, band="cold", call_score=1, alignment="no_analytics", surprise=True)
+
+
+def test_scoring_engagement_fields_move_together():
+    from app.contracts.scoring import EngagementSummary
+    summ = EngagementSummary(window_days=30, events_considered=0, events_ignored=0)
+    ScoringOutput(score=10, band="cold", call_score=10, engagement_score=0, engagement=summ, alignment="no_activity")
+    with pytest.raises(ValidationError):
+        ScoringOutput(score=10, band="cold", call_score=10, engagement_score=0, alignment="no_activity")
+    with pytest.raises(ValidationError):
+        ScoringOutput(score=10, band="cold", call_score=10, engagement=summ, alignment="no_activity")
+    with pytest.raises(ValidationError):  # no_analytics cannot claim engagement data
+        ScoringOutput(score=10, band="cold", call_score=10, engagement_score=0, engagement=summ, alignment="no_analytics")
+
+
+def test_analytics_event_requires_aware_ts_and_normalises_to_utc():
+    from datetime import datetime, timedelta, timezone
+    from app.contracts.analytics import AnalyticsEvent
+    base = dict(event_id="e1", lead_id="L1", kind="email_click", source="email")
+    with pytest.raises(ValidationError):
+        AnalyticsEvent(ts=datetime(2026, 1, 1), **base)
+    ist = timezone(timedelta(hours=5, minutes=30))
+    e = AnalyticsEvent(ts=datetime(2026, 1, 1, 5, 30, tzinfo=ist), **base)
+    assert e.ts == datetime(2026, 1, 1, tzinfo=timezone.utc) and e.ts.utcoffset() == timedelta(0)
+    with pytest.raises(ValidationError):
+        AnalyticsEvent(ts=datetime(2026, 1, 1, tzinfo=timezone.utc), event_id="e", lead_id="L", kind="teleport", source="email")

@@ -122,6 +122,103 @@
       "title": "AgentMeta",
       "type": "object"
     },
+    "Alignment": {
+      "description": "How the call evidence compares with the lead's behaviour outside the call.",
+      "enum": [
+        "aligned",
+        "call_stronger",
+        "engagement_stronger",
+        "no_activity",
+        "no_analytics"
+      ],
+      "title": "Alignment",
+      "type": "string"
+    },
+    "Contribution": {
+      "additionalProperties": false,
+      "properties": {
+        "bucket": {
+          "maxLength": 40,
+          "title": "Bucket",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "points": {
+          "title": "Points",
+          "type": "number"
+        }
+      },
+      "required": [
+        "bucket",
+        "points",
+        "count"
+      ],
+      "title": "Contribution",
+      "type": "object"
+    },
+    "EngagementSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "contributions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Contribution"
+          },
+          "maxItems": 16,
+          "title": "Contributions",
+          "type": "array"
+        },
+        "events_considered": {
+          "minimum": 0,
+          "title": "Events Considered",
+          "type": "integer"
+        },
+        "events_ignored": {
+          "minimum": 0,
+          "title": "Events Ignored",
+          "type": "integer"
+        },
+        "last_activity_days": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Activity Days"
+        },
+        "negative_flags": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Negative Flags",
+          "type": "array"
+        },
+        "window_days": {
+          "maximum": 365,
+          "minimum": 1,
+          "title": "Window Days",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "window_days",
+        "events_considered",
+        "events_ignored"
+      ],
+      "title": "EngagementSummary",
+      "type": "object"
+    },
     "ErrorCode": {
       "enum": [
         "timeout",
@@ -190,8 +287,17 @@
     "ScoringOutput": {
       "additionalProperties": false,
       "properties": {
+        "alignment": {
+          "$ref": "#/$defs/Alignment"
+        },
         "band": {
           "$ref": "#/$defs/IntentBand"
+        },
+        "call_score": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Call Score",
+          "type": "integer"
         },
         "confidence": {
           "default": 0.0,
@@ -199,6 +305,31 @@
           "minimum": 0.0,
           "title": "Confidence",
           "type": "number"
+        },
+        "engagement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EngagementSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "engagement_score": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Engagement Score"
         },
         "next_best_action": {
           "anyOf": [
@@ -212,6 +343,16 @@
           ],
           "default": null,
           "title": "Next Best Action"
+        },
+        "reasons": {
+          "default": [],
+          "items": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Reasons",
+          "type": "array"
         },
         "score": {
           "maximum": 100,
@@ -231,7 +372,9 @@
       },
       "required": [
         "score",
-        "band"
+        "band",
+        "call_score",
+        "alignment"
       ],
       "title": "ScoringOutput",
       "type": "object"
@@ -282,7 +425,8 @@
         "non_committal",
         "decision_maker_present",
         "explicit_commitment",
-        "explicit_disinterest"
+        "explicit_disinterest",
+        "requested_callback"
       ],
       "title": "SignalKind",
       "type": "string"
