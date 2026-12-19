@@ -32,3 +32,6 @@ Agent calls `llm.complete(req, timeout_s=...)`. Success returns text plus token/
 
 ## Tests that prove it
 `tests/ports/test_fakes.py`: protocol conformance, fault scripts, timeout, stream, vector ranking and filters, version conflicts, TTL, queue dedupe, instant fake sleep.
+
+## Update (memory step)
+`LeadStore.put(expected_version=None)` now means create-only-if-absent (two creators cannot both win); `LeadStore.delete` and `VectorStore.delete_where` were added for right-to-erasure; `AnalyticsSource` was added for the scorer.
