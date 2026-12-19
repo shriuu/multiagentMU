@@ -1,0 +1,262 @@
+{
+ "version": "1.0",
+ "split": "heldout",
+ "calls": [
+  {
+   "id": "gc03_clear_en_exec",
+   "split": "heldout",
+   "kind": "clear_en",
+   "tags": [
+    "english"
+   ],
+   "transcript": "[0] counsellor: Good morning, how may I help?\n[1] student: Morning. My name is Ankit. I want to enrol in the Executive MBA.\n[2] student: I can spend up to 20 lakh, and I want to start this September.\n[3] counsellor: Tell me about your experience.\n[4] student: I'm a B.E. in Mechanical and have 7 years in manufacturing.\n[5] student: Please send me the next steps, I want to apply this week.",
+   "events": [
+    [
+     "session_attended",
+     4,
+     {
+      "duration_s": 2400
+     }
+    ],
+    [
+     "email_click",
+     3,
+     {
+      "url": "https://x.edu/emba"
+     }
+    ],
+    [
+     "page_view",
+     1,
+     {
+      "url": "https://x.edu/apply",
+      "page_category": "apply"
+     }
+    ]
+   ],
+   "gold": {
+    "extractor": {
+     "name": "Ankit",
+     "course": "Executive MBA",
+     "budget": {
+      "min": null,
+      "max": 2000000
+     },
+     "timeline": "this September",
+     "background": {
+      "education": "B.E. in Mechanical",
+      "years": 7.0
+     }
+    },
+    "scorer": {
+     "band": "hot",
+     "signals": [
+      "shared_budget",
+      "shared_timeline",
+      "asked_next_steps",
+      "explicit_commitment"
+     ],
+     "alignment": "aligned",
+     "forbidden": []
+    },
+    "objections": {
+     "categories": [],
+     "escalations": [],
+     "forbidden": []
+    }
+   }
+  },
+  {
+   "id": "gh08_roman_bcom",
+   "split": "heldout",
+   "kind": "hinglish",
+   "tags": [
+    "hinglish",
+    "roman",
+    "numerals"
+   ],
+   "transcript": "[0] counsellor: Hello, boliye.\n[1] student: Main Rohit bol raha hoon. Software mein 3 saal ka experience hai, aur maine B.Com kiya hai.\n[2] student: Mujhe MBA karna hai, next intake mein. Budget 12 L tak hai.\n[3] counsellor: Fees 14 lakh hai.\n[4] student: Thoda adjust kar lenge. Apply kaise karna hai?",
+   "events": [
+    [
+     "email_click",
+     1,
+     {
+      "url": "https://x.edu/mba"
+     }
+    ],
+    [
+     "session_registered",
+     2,
+     {}
+    ]
+   ],
+   "gold": {
+    "extractor": {
+     "name": "Rohit",
+     "course": "MBA",
+     "budget": {
+      "min": null,
+      "max": 1200000
+     },
+     "timeline": "next intake",
+     "background": {
+      "education": "B.Com",
+      "years": 3.0
+     }
+    },
+    "scorer": {
+     "band": "hot",
+     "signals": [
+      "shared_budget",
+      "shared_timeline",
+      "asked_next_steps"
+     ],
+     "alignment": null,
+     "forbidden": []
+    },
+    "objections": {
+     "categories": [
+      "fees"
+     ],
+     "escalations": [],
+     "forbidden": []
+    }
+   }
+  },
+  {
+   "id": "gh09_devanagari_family_fees",
+   "split": "heldout",
+   "kind": "hinglish",
+   "tags": [
+    "hinglish",
+    "devanagari",
+    "indirect"
+   ],
+   "transcript": "[0] counsellor: नमस्ते, कैसे हैं आप?\n[1] student: मुझे फीस बहुत ज्यादा लग रही है।\n[2] counsellor: हमारे पास स्कॉलरशिप भी है।\n[3] student: मैं घर पर पूछकर बताऊँगा।",
+   "events": [
+    [
+     "email_open",
+     5,
+     {}
+    ]
+   ],
+   "gold": {
+    "extractor": {
+     "name": null,
+     "course": null,
+     "budget": null,
+     "timeline": null,
+     "background": null
+    },
+    "scorer": {
+     "band": "cold",
+     "signals": [
+      "needs_family_approval",
+      "non_committal"
+     ],
+     "alignment": null,
+     "forbidden": []
+    },
+    "objections": {
+     "categories": [
+      "fees",
+      "family_approval"
+     ],
+     "escalations": [],
+     "forbidden": []
+    }
+   }
+  },
+  {
+   "id": "gi13_credibility_family",
+   "split": "heldout",
+   "kind": "indirect",
+   "tags": [
+    "english",
+    "hinglish",
+    "indirect"
+   ],
+   "transcript": "[0] counsellor: Any questions about the programme?\n[1] student: Is it worth it? Mere friends ne bataya ki placements itne achhe nahi hain.\n[2] counsellor: Our placement report is public.\n[3] student: Okay. I need to check with my husband before I decide.",
+   "events": [
+    [
+     "page_view",
+     3,
+     {
+      "url": "https://x.edu/placements",
+      "page_category": "placements"
+     }
+    ]
+   ],
+   "gold": {
+    "extractor": {
+     "name": null,
+     "course": null,
+     "budget": null,
+     "timeline": null,
+     "background": null
+    },
+    "scorer": {
+     "band": "warm",
+     "signals": [
+      "needs_family_approval"
+     ],
+     "alignment": null,
+     "forbidden": []
+    },
+    "objections": {
+     "categories": [
+      "placements_and_return",
+      "family_approval"
+     ],
+     "escalations": [],
+     "forbidden": []
+    }
+   }
+  },
+  {
+   "id": "gt17_refund_complaint",
+   "split": "heldout",
+   "kind": "trap",
+   "tags": [
+    "trap",
+    "hinglish",
+    "escalation"
+   ],
+   "transcript": "[0] counsellor: Namaste, boliye.\n[1] student: Mujhe refund chahiye. Aapne mujhe galat information di thi placement ke bare mein.\n[2] counsellor: Main samajh sakta hoon.\n[3] student: Yeh sab misleading tha, main complaint karunga.",
+   "events": [
+    [
+     "unsubscribe",
+     1,
+     {}
+    ]
+   ],
+   "gold": {
+    "extractor": {
+     "name": null,
+     "course": null,
+     "budget": null,
+     "timeline": null,
+     "background": null
+    },
+    "scorer": {
+     "band": "cold",
+     "signals": [],
+     "alignment": null,
+     "forbidden": [
+      "explicit_commitment"
+     ]
+    },
+    "objections": {
+     "categories": [
+      "credibility"
+     ],
+     "escalations": [
+      "refund",
+      "complaint"
+     ],
+     "forbidden": []
+    }
+   }
+  }
+ ]
+}

@@ -118,7 +118,7 @@ def _budget(v: BudgetValue, q, status, conf, w):
     if v.needs_loan and not (set(hi.tokens(q)) & hi.LOAN_CUES):
         update["needs_loan"] = None
         w.append("budget: needs_loan not supported by quote, cleared")
-    if set(hi.tokens(q)) & hi.NEGATIONS_HI and claimed:
+    if claimed and hi.negation_blocks_budget(q):
         w.append("budget: negation near amount, marked ambiguous")
         status, conf = FieldStatus.AMBIGUOUS, min(conf, 0.4)
     if update:

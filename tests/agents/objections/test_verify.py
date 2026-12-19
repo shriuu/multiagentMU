@@ -79,3 +79,18 @@ def test_order_escalations_first_then_severity():
     a, b = O(sev=S.LOW), O(cat=C.CREDIBILITY, sev=S.HIGH)
     esc = O(cat=C.OTHER, turn=3, quote="money back", esc=Escalation.DISTRESS, sev=S.MEDIUM)
     assert [o.category for o in verify.order([a, b, esc])] == [C.OTHER, C.CREDIBILITY, C.FEES]
+
+
+def test_true_quote_for_a_false_category_is_dropped_unless_knob_set():
+    wrong = O(cat=C.RELOCATION, quote="fees kuch zyada lag rahi hai")
+    out, w = v(wrong)
+    assert out == [] and any("not supported by its quote" in x for x in w)
+    loose = verify.verify_model([wrong], T, [], allow_unsupported=True)
+    assert [o.category for o in loose] == [C.RELOCATION] and loose[0].found_by == ["model"]
+
+
+def test_quote_supports_uses_rule_and_escalation_lexicons():
+    assert verify.quote_supports(C.FEES, "Bahut mehnga hai")
+    assert verify.quote_supports(C.FAMILY_APPROVAL, "ghar pe puchna padega")
+    assert verify.quote_supports(C.FEES, "I want my money back")  # refund lexicon supports its own category
+    assert not verify.quote_supports(C.CREDIBILITY, "Bahut mehnga hai")

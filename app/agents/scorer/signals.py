@@ -38,9 +38,9 @@ _PATTERNS: dict[SignalKind, list[re.Pattern]] = {k: [re.compile(p, _I) for p in 
                              r"\bwhen (?:does|do|is)\b[^.?!]{0,30}\b(?:apply|application|intake|close)", r"आखिरी तारीख", r"आवेदन.{0,10}कब"],
     K.ASKED_NEXT_STEPS: [r"\bhow (?:do|can) i (?:apply|enrol|enroll|join|register)\b", r"\bnext steps?\b", r"\bwhat(?:'s| is) the process\b",
                          r"\b(?:kaise|kese) (?:apply|join|register|admission)\b", r"\baage kya karna\b", r"\badmission process\b",
-                         r"\bform (?:kahan|kahaan|kaise)\b", r"\bsend (?:me )?(?:the )?(?:link|form|details)\b", r"\bform bhej\w*", r"कैसे (?:अप्लाई|जॉइन|आवेदन)",
+                         r"\bform (?:kahan|kahaan|kaise)\b", r"\bsend (?:me )?(?:the )?(?:link|form|details)\b", r"\bform bhej\w*", r"कैसे (?:अप्लाई|जॉइन|आवेदन)", r"(?:आवेदन|अप्लाई|एडमिशन|दाखिला)\s+कैसे",
                          r"आगे क्या करना"],
-    K.COMPARING_OTHERS: [r"\b(?:other|another|doosre|dusre) (?:college|colleges|universit\w+|programmes?|programs?|institutes?)\b",
+    K.COMPARING_OTHERS: [r"(?<!joined )(?<!enrolled in )(?<!joined in )\b(?:other|another|doosre|dusre) (?:college|colleges|universit\w+|programmes?|programs?|institutes?)\b",
                          r"\bcompar\w+", r"\b(?:isb|iim\w*|xlri|nmims|upgrad|great learning)\b", r"दूसरे (?:कॉलेज|संस्थान)"],
     K.NEEDS_FAMILY_APPROVAL: [r"\bghar (?:pe|par|mein|me) (?:puch|baat|discuss)\w*", r"\b(?:parents?|papa|mummy|mom|dad|family|wife|husband)\b[^.?!]{0,30}\b(?:se|ko|with)\b[^.?!]{0,20}\b(?:puch|baat|discuss|ask|talk|consult)\w*",
                               r"\b(?:discuss|talk|check|consult)\b[^.?!]{0,20}\b(?:with )?(?:my )?(?:family|parents?|wife|husband)\b",
@@ -112,8 +112,19 @@ def rule_signals(tr: Transcript, extracted: ExtractorOutput | None = None) -> li
     return list(found.values())
 
 
-def verify_model_signals(proposed: list[Signal], tr: Transcript, warnings: list[str]) -> list[Signal]:
-    """Keep only model signals whose quote exists in a prospect turn; polarity is forced to canonical."""
+def quote_supports(kind: SignalKind, quote: str) -> bool:
+    """Lexical support: does this quote say what the signal kind claims? Kinds with no lexicon can't be supported."""
+    return any(p.search(quote) for p in _PATTERNS.get(kind, ()))
+
+
+def verify_model_signals(proposed: list[Signal], tr: Transcript, warnings: list[str], *,
+                         allow_unsupported: bool = False) -> list[Signal]:
+    """Keep only model signals whose quote exists in a prospect turn AND lexically supports the claimed kind.
+
+    A real quote is not enough: a hostile or sloppy model can attach a true quote to a false claim (eval: `hallucinating`).
+    `allow_unsupported=True` is the knob for live evals that measure whether model paraphrase recall is worth the risk.
+    Polarity is forced to canonical.
+    """
     from app.agents.extractor.hinglish import looks_like_injection
     out: list[Signal] = []
     for s in proposed:
@@ -129,6 +140,11 @@ def verify_model_signals(proposed: list[Signal], tr: Transcript, warnings: list[
                 fuzzy |= r.match is MatchKind.FUZZY
         if not ev:
             continue
+        if not allow_unsupported:
+            ev = [e for e in ev if quote_supports(s.kind, e.quote)]
+            if not ev:
+                warnings.append(f"{s.kind.value}: model claim not supported by its quote, dropped")
+                continue
         if s.polarity is not POLARITY[s.kind]:
             warnings.append(f"{s.kind.value}: polarity corrected to {POLARITY[s.kind].value}")
         conf = min(s.confidence, 0.6 if fuzzy else 0.7)  # model-only signals never outrank verified rule hits

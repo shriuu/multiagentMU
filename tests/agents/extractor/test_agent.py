@@ -160,3 +160,18 @@ def test_latency_rules_path_and_verifier_on_large_transcript():
     t0 = time.perf_counter()
     res = run(agent().run(big))
     assert res.status is Status.OK and time.perf_counter() - t0 < 1.5
+
+
+def test_model_claim_downgraded_by_verifier_does_not_suppress_a_verified_rule_finding():
+    """Found by the eval harness: a bogus budget on a negated quote became 'ambiguous' and hid the rule-found budget."""
+    from app.contracts.evidence import Evidence
+    from app.contracts.extractor import BudgetValue, ExtractorOutput
+    from app.contracts.fields import Extracted, FieldStatus
+    t = Transcript.from_text("neg", "[0] counsellor: Fees 15 lakh hai programme ki.\n"
+                                    "[1] student: 15 lakh nahi, itna budget nahi hai mera. 8 lakh tak ho sakta hai.")
+    bogus = ExtractorOutput(budget=Extracted(status=FieldStatus.FOUND, value=BudgetValue(max_amount=1_500_000), confidence=0.99,
+                                             evidence=[Evidence(turn_id=1, quote="15 lakh nahi")]))
+    res = asyncio.run(ExtractorAgent(clock=FakeClock(), llm=FakeLLM([bogus.model_dump_json()])).run(t))
+    b = res.output.budget
+    assert b.status is FieldStatus.FOUND and b.value.max_amount == 800_000
+    assert any("filled by rules" in w for w in res.output.warnings)

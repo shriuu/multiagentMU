@@ -110,9 +110,12 @@ def _merge_rules(model_out: ExtractorOutput, rule_out: ExtractorOutput) -> Extra
     merged, warnings = {}, list(model_out.warnings)
     for f in FIELDS:
         m, r = getattr(model_out, f), getattr(rule_out, f)
-        if m.status is FieldStatus.NOT_MENTIONED and r.status is FieldStatus.FOUND:
+        if m.status is not FieldStatus.FOUND and r.status is FieldStatus.FOUND:
+            # The model abstained or the verifier downgraded its claim; verified rule evidence stands. (Eval: a hostile model
+            # attaching a negated quote to a bogus budget used to suppress the correct rule-found budget.)
             merged[f] = Extracted(status=r.status, value=r.value, confidence=min(r.confidence, RULE_FILL_CAP), evidence=r.evidence)
-            warnings.append(f"{f}: filled by rules (model found nothing)")
+            why = "model found nothing" if m.status is FieldStatus.NOT_MENTIONED else f"model claim was {m.status.value}"
+            warnings.append(f"{f}: filled by rules ({why})")
         else:
             merged[f] = m
     return ExtractorOutput(**merged, warnings=warnings[:30])

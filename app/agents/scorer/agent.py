@@ -44,11 +44,13 @@ class ScorerAgent:
     def __init__(self, *, clock: Clock, llm: LLMClient | None = None, analytics: AnalyticsSource | None = None,
                  cache: ResultCache | None = None, llm_breaker: CircuitBreaker | None = None,
                  analytics_breaker: CircuitBreaker | None = None, model: str = DEFAULT_MODEL,
-                 retry: RetryPolicy = RetryPolicy(max_attempts=2, base_delay_s=0.1), window_days: int = eng.WINDOW_DAYS):
+                 retry: RetryPolicy = RetryPolicy(max_attempts=2, base_delay_s=0.1), window_days: int = eng.WINDOW_DAYS,
+                 allow_unsupported_model_findings: bool = False):
         self.clock, self.llm, self.analytics, self.cache, self.model, self.retry = clock, llm, analytics, cache, model, retry
         self.llm_breaker = llm_breaker or CircuitBreaker(clock)
         self.analytics_breaker = analytics_breaker or CircuitBreaker(clock)
         self.window_days = window_days
+        self.allow_unsupported = allow_unsupported_model_findings
 
     async def run(self, tr: Transcript, *, as_of: datetime, lead_id: str | None = None,
                   extracted: ExtractorOutput | None = None, memory: WorkingMemory | None = None) -> AgentResult[ScoringOutput]:
@@ -76,7 +78,7 @@ class ScorerAgent:
             except (PortError, CircuitOpen):
                 fallbacks.append("call_only")
         key = idempotency_key(call_id=tr.call_id, transcript_hash=f"{tr.content_hash}:{lead_id}:{eng.events_digest(events)}:{as_of.date()}",
-                              agent=AGENT, agent_version=AGENT_VERSION, prompt_version=PROMPT_VERSION if self.llm else None,
+                              agent=AGENT, agent_version=AGENT_VERSION, prompt_version=(PROMPT_VERSION + ("+unsupported" if self.allow_unsupported else "")) if self.llm else None,
                               model=self.model if self.llm else None)
         if self.cache:
             hit = await self.cache.get(key)
@@ -91,7 +93,7 @@ class ScorerAgent:
             used_model = self.model
             try:
                 proposed, attempts, in_tok, out_tok, cost = await self._ask_model(tr)
-                signals = sig.merge(signals, sig.verify_model_signals(proposed, tr, warnings))
+                signals = sig.merge(signals, sig.verify_model_signals(proposed, tr, warnings, allow_unsupported=self.allow_unsupported))
             except (PortError, CircuitOpen):
                 fallbacks.append("rules_only")
         csc = sig.call_score(signals)
