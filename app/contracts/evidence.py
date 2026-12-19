@@ -27,14 +27,16 @@ NEGATIONS = frozenset(
      "नहीं", "नही", "मत", "ना", "बिना"}
 )
 
-_PUNCT = re.compile(r"[^\w\s]", re.UNICODE)
 _WS = re.compile(r"\s+")
 
 
 def normalise(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).casefold()
     text = text.replace("'", "").replace("\u2019", "")  # don't -> dont, not "don t"
-    return _WS.sub(" ", _PUNCT.sub(" ", text)).strip()
+    # Strip punctuation and symbols by Unicode category. NOT `[^\w\s]`: Devanagari vowel signs and the
+    # virama are combining marks (not \w), so that would shred "नहीं" into "नह" and hide Hindi negations.
+    text = "".join(" " if unicodedata.category(c)[0] in "PS" else c for c in text)
+    return _WS.sub(" ", text).strip()
 
 
 def _negations(norm: str) -> frozenset[str]:

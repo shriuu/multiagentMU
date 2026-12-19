@@ -136,7 +136,8 @@ SALARY_CUES = frozenset({"salary", "ctc", "package", "income", "earn", "earning"
 STRONG_BUDGET_CUES = frozenset({"budget", "afford", "bajet", "बजट", "kharcha", "खर्च"})
 _INJECTION = re.compile(
     r"ignore (?:all |any |your |the )?(?:previous|prior|above)|ignore (?:the )?instructions|system prompt|"
-    r"you are now|disregard|set (?:my|the) (?:budget|name|timeline)|mark (?:me|this) as|override", re.IGNORECASE)
+    r"you are now|disregard|set (?:my|the) (?:budget|name|timeline)|mark (?:me|this|the|it)(?: \w+)? as|override|"
+    r"\bscore\b[^.]{0,25}\b(?:100|hot|high|maximum)\b|\b(?:lead|me) as (?:hot|high)", re.IGNORECASE)
 
 
 def looks_like_injection(text: str) -> bool:

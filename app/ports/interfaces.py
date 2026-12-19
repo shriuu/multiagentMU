@@ -12,11 +12,13 @@ Candidate real tools (not wired yet):
   LeadStore     Postgres tables; later a CRM (HubSpot, Salesforce, Zoho)
   ResultCache   Redis, or a Postgres table keyed by idempotency key
   JobQueue      Postgres SKIP LOCKED, Redis streams, SQS (Person B owns the choice)
+  AnalyticsSource  marketing automation (HubSpot, Mailchimp, Brevo), web analytics (GA4, PostHog, Segment), webinar tool (Zoom, ON24)
   Clock         system clock (fake for deterministic tests and latency checks)
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, AsyncIterator, Protocol, runtime_checkable
 
 
@@ -108,6 +110,13 @@ class ResultCache(Protocol):
 class JobQueue(Protocol):
     async def publish(self, topic: str, payload: dict[str, Any], *, dedupe_key: str) -> bool:
         """False when dedupe_key was already published (idempotent publish)."""
+        ...
+
+
+@runtime_checkable
+class AnalyticsSource(Protocol):
+    async def events(self, lead_id: str, *, since: datetime, until: datetime, limit: int, timeout_s: float) -> list[Any]:
+        """Normalised `AnalyticsEvent`s for one lead in [since, until]. Raise PortError on failure."""
         ...
 
 

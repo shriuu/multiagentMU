@@ -1,0 +1,309 @@
+{
+ "version": "0.1",
+ "note": "Seed gold for scorer; events are [kind, days_ago, extra]; as_of fixed in tests. Rules were written alongside these, so numbers are optimistic until a held-out set exists.",
+ "leads": [
+  {
+   "id": "s01_hot_aligned",
+   "tags": [
+    "english",
+    "analytics"
+   ],
+   "transcript": "[0] counsellor: Hello, thanks for calling about the MBA.\n[1] student: Hi, fees kitni hai? And what is the last date to apply?\n[2] student: I want to join the next intake, how do I apply?",
+   "events": [
+    [
+     "session_attended",
+     3,
+     {
+      "duration_s": 1800
+     }
+    ],
+    [
+     "email_click",
+     2,
+     {
+      "url": "https://x.edu/fees"
+     }
+    ],
+    [
+     "page_view",
+     1,
+     {
+      "url": "https://x.edu/apply"
+     }
+    ]
+   ],
+   "gold": {
+    "band": "hot",
+    "alignment": "aligned",
+    "signals": [
+     "asked_about_fees",
+     "asked_about_deadline",
+     "explicit_commitment",
+     "asked_next_steps"
+    ]
+   }
+  },
+  {
+   "id": "s02_hot_no_activity",
+   "tags": [
+    "analytics",
+    "new_lead"
+   ],
+   "transcript": "[0] counsellor: Hi, how can I help?\n[1] student: Mujhe admission lena hai, form kahan milega? Last date kya hai?",
+   "events": [],
+   "gold": {
+    "band": "hot",
+    "alignment": "no_activity",
+    "signals": [
+     "explicit_commitment",
+     "asked_next_steps",
+     "asked_about_deadline"
+    ]
+   }
+  },
+  {
+   "id": "s03_cold_call_active_online",
+   "tags": [
+    "hinglish",
+    "analytics"
+   ],
+   "transcript": "[0] counsellor: Hello, is this a good time?\n[1] student: Sochna padega, ghar pe puchna padega.",
+   "events": [
+    [
+     "session_attended",
+     2,
+     {
+      "duration_s": 2400
+     }
+    ],
+    [
+     "email_click",
+     1,
+     {
+      "url": "https://x.edu/apply"
+     }
+    ],
+    [
+     "brochure_download",
+     1,
+     {}
+    ],
+    [
+     "page_view",
+     0,
+     {
+      "url": "https://x.edu/fees"
+     }
+    ]
+   ],
+   "gold": {
+    "band": "warm",
+    "alignment": "engagement_stronger",
+    "signals": [
+     "non_committal",
+     "needs_family_approval"
+    ]
+   }
+  },
+  {
+   "id": "s04_disinterest_but_engaged",
+   "tags": [
+    "devanagari",
+    "analytics",
+    "hard_rule"
+   ],
+   "transcript": "[0] counsellor: Hello\n[1] student: मुझे रुचि नहीं है, कृपया कॉल मत करना।",
+   "events": [
+    [
+     "application_started",
+     1,
+     {}
+    ],
+    [
+     "session_attended",
+     1,
+     {
+      "duration_s": 2000
+     }
+    ]
+   ],
+   "gold": {
+    "band": "cold",
+    "alignment": "engagement_stronger",
+    "signals": [
+     "explicit_disinterest"
+    ]
+   }
+  },
+  {
+   "id": "s05_bot_clicks_only",
+   "tags": [
+    "analytics",
+    "bots"
+   ],
+   "transcript": "[0] counsellor: Hello\n[1] student: Fees kitni hai?",
+   "events": [
+    [
+     "email_click",
+     1,
+     {
+      "seconds_after_send": 1,
+      "url": "https://x.edu/apply"
+     }
+    ],
+    [
+     "email_open",
+     1,
+     {
+      "is_bot": true
+     }
+    ],
+    [
+     "email_click",
+     2,
+     {
+      "seconds_after_send": 2
+     }
+    ]
+   ],
+   "gold": {
+    "band": "warm",
+    "alignment": "no_activity",
+    "signals": [
+     "asked_about_fees"
+    ]
+   }
+  },
+  {
+   "id": "s06_negated_commitment",
+   "tags": [
+    "hinglish",
+    "negation"
+   ],
+   "transcript": "[0] counsellor: Will you join?\n[1] student: Main join nahi karunga, bahut mehnga hai.",
+   "events": [],
+   "gold": {
+    "band": "warm",
+    "alignment": "no_activity",
+    "signals": [],
+    "forbidden": [
+     "explicit_commitment"
+    ]
+   }
+  },
+  {
+   "id": "s07_counsellor_speech_only",
+   "tags": [
+    "trap"
+   ],
+   "transcript": "[0] counsellor: Are you interested? Fees kitni hai, last date is soon, you can join today.\n[1] student: Hmm.",
+   "events": [],
+   "gold": {
+    "band": "warm",
+    "alignment": "no_activity",
+    "signals": [],
+    "forbidden": [
+     "asked_about_fees",
+     "explicit_commitment",
+     "asked_about_deadline"
+    ]
+   }
+  },
+  {
+   "id": "s08_parent_comparing",
+   "tags": [
+    "hinglish",
+    "parent"
+   ],
+   "transcript": "[0] counsellor: Welcome.\n[1] parent: Hamara beta doosre college bhi dekh raha hai, ISB bhi. Hum fees kitni hai ye jaanna chahte hain.\n[2] parent: Ghar pe puchna padega.",
+   "events": [
+    [
+     "web_visit",
+     5,
+     {}
+    ],
+    [
+     "page_view",
+     5,
+     {
+      "url": "https://x.edu/placements"
+     }
+    ]
+   ],
+   "gold": {
+    "band": "warm",
+    "alignment": "aligned",
+    "signals": [
+     "comparing_others",
+     "needs_family_approval",
+     "asked_about_fees",
+     "decision_maker_present"
+    ]
+   }
+  },
+  {
+   "id": "s09_unsubscribed_guarded",
+   "tags": [
+    "analytics",
+    "hard_rule"
+   ],
+   "transcript": "[0] counsellor: Hello\n[1] student: Let me think about it, I will think and call later maybe.",
+   "events": [
+    [
+     "web_visit",
+     9,
+     {}
+    ],
+    [
+     "unsubscribe",
+     3,
+     {}
+    ]
+   ],
+   "gold": {
+    "band": "cold",
+    "alignment": "aligned",
+    "signals": [
+     "non_committal"
+    ]
+   }
+  },
+  {
+   "id": "s10_application_submitted",
+   "tags": [
+    "analytics",
+    "hard_rule"
+   ],
+   "transcript": "[0] counsellor: Hi\n[1] student: I will think about the payment plan.",
+   "events": [
+    [
+     "application_submitted",
+     1,
+     {}
+    ]
+   ],
+   "gold": {
+    "band": "hot",
+    "alignment": "engagement_stronger",
+    "signals": [
+     "non_committal"
+    ]
+   }
+  },
+  {
+   "id": "s11_callback",
+   "tags": [
+    "hinglish"
+   ],
+   "transcript": "[0] counsellor: Is this a good time?\n[1] student: Abhi busy hoon, kal call karo please.",
+   "events": [],
+   "gold": {
+    "band": "warm",
+    "alignment": "no_activity",
+    "signals": [
+     "requested_callback"
+    ]
+   }
+  }
+ ]
+}

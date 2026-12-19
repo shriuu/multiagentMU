@@ -28,6 +28,7 @@ class SignalKind(StrEnum):
     DECISION_MAKER_PRESENT = "decision_maker_present"
     EXPLICIT_COMMITMENT = "explicit_commitment"
     EXPLICIT_DISINTEREST = "explicit_disinterest"
+    REQUESTED_CALLBACK = "requested_callback"
 
 
 class Polarity(StrEnum):
@@ -52,15 +53,48 @@ def band_for(score: int) -> IntentBand:
     return IntentBand.HOT if score >= 70 else IntentBand.WARM if score >= 40 else IntentBand.COLD
 
 
+class Alignment(StrEnum):
+    """How the call evidence compares with the lead's behaviour outside the call."""
+    ALIGNED = "aligned"
+    CALL_STRONGER = "call_stronger"                # keen on the call, little activity: new lead or untracked channel
+    ENGAGEMENT_STRONGER = "engagement_stronger"    # active online, guarded on the call: follow up
+    NO_ACTIVITY = "no_activity"                    # analytics available but the lead has no events in the window
+    NO_ANALYTICS = "no_analytics"                  # analytics unavailable (no lead id, source down): call only
+
+
+class Contribution(StrictModel):
+    bucket: Annotated[str, Field(max_length=40)]
+    points: float
+    count: Annotated[int, Field(ge=0)]
+
+
+class EngagementSummary(StrictModel):
+    window_days: Annotated[int, Field(ge=1, le=365)]
+    events_considered: Annotated[int, Field(ge=0)]
+    events_ignored: Annotated[int, Field(ge=0)]  # bots, duplicates, outside the window, in the future
+    last_activity_days: Annotated[float, Field(ge=0)] | None = None
+    contributions: Annotated[list[Contribution], Field(max_length=16)] = []
+    negative_flags: Annotated[list[str], Field(max_length=5)] = []  # e.g. "unsubscribed"
+
+
 class ScoringOutput(StrictModel):
-    score: Annotated[int, Field(ge=0, le=100)]
+    score: Annotated[int, Field(ge=0, le=100)]          # combined, computed by code
     band: IntentBand
+    call_score: Annotated[int, Field(ge=0, le=100)]
+    engagement_score: Annotated[int, Field(ge=0, le=100)] | None = None
+    alignment: Alignment
     signals: Annotated[list[Signal], Field(max_length=20)] = []
+    engagement: EngagementSummary | None = None
+    reasons: Annotated[list[Annotated[str, Field(max_length=200)]], Field(max_length=10)] = []
     next_best_action: Annotated[str, Field(max_length=200)] | None = None
     confidence: Confidence = 0.0
 
     @model_validator(mode="after")
-    def _band_matches_score(self) -> "ScoringOutput":
+    def _consistent(self) -> "ScoringOutput":
         if self.band is not band_for(self.score):
             raise ValueError(f"band {self.band.value} inconsistent with score {self.score}")
+        if (self.engagement_score is None) != (self.engagement is None):
+            raise ValueError("engagement_score and engagement summary must be set together")
+        if self.alignment is Alignment.NO_ANALYTICS and self.engagement is not None:
+            raise ValueError("no_analytics must not carry an engagement summary")
         return self
