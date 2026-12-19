@@ -233,6 +233,27 @@
           "title": "Explicit",
           "type": "boolean"
         },
+        "found_by": {
+          "default": [
+            "rules"
+          ],
+          "items": {
+            "enum": [
+              "rules",
+              "model"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "title": "Found By",
+          "type": "array"
+        },
+        "recurring": {
+          "default": false,
+          "title": "Recurring",
+          "type": "boolean"
+        },
         "severity": {
           "$ref": "#/$defs/Severity"
         },
@@ -257,6 +278,11 @@
     "ObjectionOutput": {
       "additionalProperties": false,
       "properties": {
+        "needs_human": {
+          "default": false,
+          "title": "Needs Human",
+          "type": "boolean"
+        },
         "no_objections_found": {
           "title": "No Objections Found",
           "type": "boolean"
@@ -268,6 +294,16 @@
           },
           "maxItems": 15,
           "title": "Objections",
+          "type": "array"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Warnings",
           "type": "array"
         }
       },
