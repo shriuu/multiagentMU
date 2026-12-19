@@ -557,6 +557,16 @@
             "status": "not_mentioned",
             "value": null
           }
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Warnings",
+          "type": "array"
         }
       },
       "title": "ExtractorOutput",

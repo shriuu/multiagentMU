@@ -73,3 +73,5 @@ class ExtractorOutput(StrictModel):
     budget: Extracted[BudgetValue] = Extracted[BudgetValue]()
     timeline: Extracted[TimelineValue] = Extracted[TimelineValue]()
     background: Extracted[BackgroundValue] = Extracted[BackgroundValue]()
+    # Machine-readable notes from code-side verification (dropped evidence, corrected amounts, rule fills).
+    warnings: Annotated[list[Annotated[str, Field(max_length=200)]], Field(max_length=30)] = []
