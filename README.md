@@ -2,7 +2,15 @@
 
 A multi-agent system that reads an admissions call transcript, finds the objections a prospective student or parent raised, checks every finding against the transcript, and drafts a follow-up message for a counsellor to approve. Nothing is ever sent automatically.
 
-Built as a portfolio project for the Masters' Union Applied AI Intern role (job description in `docs/reference/`). **Status: design only, no code yet.** All data will be synthetic.
+Built as a portfolio project for the Masters' Union Applied AI Intern role (job description in `docs/reference/`). **Status: working offline prototype, rules only, no real model, speech-to-text or CRM wired.** All data is synthetic.
+
+## Run it
+
+```
+python -m app.run --golden dev --html dashboard.html
+```
+
+Runs the 15 dev golden calls offline and writes the review dashboard to `dashboard.html`. Architecture notes are in [docs/system-architecture](docs/system-architecture/README.md).
 
 ## Flow
 

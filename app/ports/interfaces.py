@@ -70,6 +70,13 @@ class SpeechToText(Protocol):
 
 
 @runtime_checkable
+class StreamingSpeechToText(Protocol):
+    def stream(self, chunks: AsyncIterator[bytes], *, language_hint: str | None) -> AsyncIterator[dict[str, Any]]:
+        """Yields segments as for SpeechToText plus `is_final`; non-final segments are live partials."""
+        ...
+
+
+@runtime_checkable
 class Embedder(Protocol):
     dim: int
 

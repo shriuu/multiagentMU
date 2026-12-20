@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Callable
 
 from app.agents.cleaner import CleanerAgent
 from app.agents.extractor import ExtractorAgent
@@ -21,6 +22,7 @@ from app.agents.objections import ObjectionAgent
 from app.agents.scorer import ScorerAgent
 from app.contracts import AgentResult, Status
 from app.contracts.cleaner import CleanerInput
+from app.contracts.transcript import Transcript
 from app.memory.models import LeadContext
 from app.memory.service import MemoryService, RememberReport
 from app.memory.working import WorkingMemory
@@ -53,7 +55,9 @@ class PersonAPipeline:
                  memory: MemoryService | None = None):
         self.cleaner, self.extractor, self.scorer, self.objections, self.memory = cleaner, extractor, scorer, objections, memory
 
-    async def analyse(self, raw: CleanerInput, *, lead_id: str | None, as_of: datetime) -> CallAnalysis:
+    async def analyse(self, raw: CleanerInput, *, lead_id: str | None, as_of: datetime,
+                      on_transcript: Callable[[Transcript], None] | None = None) -> CallAnalysis:
+        """`on_transcript` fires once a usable transcript exists, so callers can fan out their own agents."""
         out = CallAnalysis(call_id=raw.call_id, lead_id=lead_id)
         wm = WorkingMemory(raw.call_id)
         ctx_task = None
@@ -66,6 +70,8 @@ class PersonAPipeline:
         if not out.cleaner.output.usable:
             return await self._stop(out, ctx_task, wm, out.cleaner.output.unusable_reason or "Transcript not usable.", failed=False)
         tr = out.cleaner.output.transcript
+        if on_transcript:
+            on_transcript(tr)
 
         out.extractor = await self._safe("extractor", self.extractor.run(tr, wm), out)
         facts = out.extractor.output if out.extractor and out.extractor.output else None
